@@ -1050,7 +1050,7 @@ func TestRecordSigningFailure(t *testing.T) {
 	}
 }
 
-func TestRecordSigningFailureWithoutRecorder(t *testing.T) {
+func TestRecordSigningFailureWithoutRecorder(_ *testing.T) {
 	// no recorder in the context, e.g. when Sign is called outside a reconciler
 	tro := objects.NewTaskRunObjectV1(&v1.TaskRun{ObjectMeta: metav1.ObjectMeta{Name: "foo"}})
 	recordSigningFailure(context.Background(), tro, errors.New("boom"))
