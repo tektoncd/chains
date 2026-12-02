@@ -2,26 +2,21 @@
 
 approvers:
 - anithapriyanatarajan
-- ab-ghosh
 - enarha
 - infernus01
 - jkhelil
-- PuneetPunamiya
 - vdemeester
-- wlynch
+- savitaashture
 
 reviewers:
 - anithapriyanatarajan
 - aaron-prindle
-- ab-ghosh
 - enarha
 - infernus01
 - jkhelil
-- ngelman1
-- PuneetPunamiya
 - vdemeester
 - waveywaves
-- wlynch
+- savitaashture
 
 emeritus_approvers:
 - dlorenc
@@ -33,3 +28,4 @@ emeritus_approvers:
 - chitrangpatel
 - priyawadhwa
 - lcarva
+- wlynch
