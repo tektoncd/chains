@@ -100,33 +100,39 @@ deprecation window timers begin from when the release is published.
 
 ## Release
 
+### v0.30 (LTS)
+- **Latest Release**: [v0.30.0][v0-30-0] (2026-11-05) ([docs][v0-30-0-docs], [examples][v0-30-0-examples])
+- **Initial Release**: [v0.30.0][v0-30-0] (2026-11-05)
+- **End of Life**: 2027-11-05
+- **Patch Releases**: [v0.30.0][v0-30-0]
+
 ### v0.29 (LTS)
-- **Latest Release**: [v0.29.0][v0-29-0] (2026-08-04) ([docs][v0-29-0-docs], [examples][v0-29-0-examples])
+- **Latest Release**: [v0.29.10][v0-29-10] (2026-12-03) ([docs][v0-29-10-docs], [examples][v0-29-10-examples])
 - **Initial Release**: [v0.29.0][v0-29-0] (2026-08-04)
 - **End of Life**: 2027-08-04
-- **Patch Releases**: [v0.29.0][v0-29-0]
+- **Patch Releases**: [v0.29.0][v0-29-0], [v0.29.1][v0-29-1], [v0.29.2][v0-29-2], [v0.29.3][v0-29-3], [v0.29.4][v0-29-4], [v0.29.5][v0-29-5], [v0.29.6][v0-29-6], [v0.29.7][v0-29-7], [v0.29.9][v0-29-9], [v0.29.10][v0-29-10]
 
 ### v0.28 (LTS)
-- **Latest Release**: [v0.28.1][v0-28-1] (2026-07-17) ([docs][v0-28-1-docs], [examples][v0-28-1-examples])
+- **Latest Release**: [v0.28.11][v0-28-11] (2026-11-03) ([docs][v0-28-11-docs], [examples][v0-28-11-examples])
 - **Initial Release**: [v0.28.0][v0-28-0] (2026-07-10)
 - **End of Life**: 2027-07-10
-- **Patch Releases**: [v0.28.0][v0-28-0], [v0.28.1][v0-28-1]
+- **Patch Releases**: [v0.28.0][v0-28-0], [v0.28.1][v0-28-1], [v0.28.2][v0-28-2], [v0.28.3][v0-28-3], [v0.28.4][v0-28-4], [v0.28.5][v0-28-5], [v0.28.6][v0-28-6], [v0.28.7][v0-28-7], [v0.28.8][v0-28-8], [v0.28.9][v0-28-9], [v0.28.10][v0-28-10], [v0.28.11][v0-28-11]
 
 ### v0.27 (LTS)
-- **Latest Release**: [v0.27.6][v0-27-6] (2026-08-03) ([docs][v0-27-6-docs], [examples][v0-27-6-examples])
+- **Latest Release**: [v0.27.9][v0-27-9] (2026-10-22) ([docs][v0-27-9-docs], [examples][v0-27-9-examples])
 - **Initial Release**: [v0.27.0][v0-27-0] (2026-05-28)
 - **End of Life**: 2027-05-28
-- **Patch Releases**: [v0.27.0][v0-27-0], [v0.27.1][v0-27-1], [v0.27.2][v0-27-2], [v0.27.3][v0-27-3], [v0.27.4][v0-27-4], [v0.27.5][v0-27-5], [v0.27.6][v0-27-6]
-
-### v0.26 (LTS)
-- **Latest Release**: [v0.26.8][v0-26-8] (2026-08-03) ([docs][v0-26-8-docs], [examples][v0-26-8-examples])
-- **Initial Release**: [v0.26.0][v0-26-0] (2025-11-05)
-- **End of Life**: 2026-11-05
-- **Patch Releases**: [v0.26.0][v0-26-0], [v0.26.1][v0-26-1], [v0.26.2][v0-26-2], [v0.26.3][v0-26-3], [v0.26.4][v0-26-4], [v0.26.5][v0-26-5], [v0.26.6][v0-26-6], [v0.26.7][v0-26-7], [v0.26.8][v0-26-8]
+- **Patch Releases**: [v0.27.0][v0-27-0], [v0.27.1][v0-27-1], [v0.27.2][v0-27-2], [v0.27.3][v0-27-3], [v0.27.4][v0-27-4], [v0.27.5][v0-27-5], [v0.27.6][v0-27-6], [v0.27.8][v0-27-8], [v0.27.9][v0-27-9]
 
 ## End of Life Releases
 
 Older releases are EOL and available on [GitHub][tekton-chains-releases].
+
+### v0.26 (LTS)
+- **Latest Release**: [v0.26.12][v0-26-12] (2026-11-19) ([docs][v0-26-12-docs], [examples][v0-26-12-examples])
+- **Initial Release**: [v0.26.0][v0-26-0] (2025-11-05)
+- **End of Life**: 2026-11-05
+- **Patch Releases**: [v0.26.0][v0-26-0], [v0.26.1][v0-26-1], [v0.26.2][v0-26-2], [v0.26.3][v0-26-3], [v0.26.4][v0-26-4], [v0.26.5][v0-26-5], [v0.26.6][v0-26-6], [v0.26.7][v0-26-7], [v0.26.8][v0-26-8], [v0.26.9][v0-26-9], [v0.26.10][v0-26-10], [v0.26.11][v0-26-11], [v0.26.12][v0-26-12]
 
 ### v0.25 (LTS)
 - **Latest Release**: [v0.25.2][v0-25-2] (2026-04-22) ([docs][v0-25-2-docs], [examples][v0-25-2-examples])
@@ -153,10 +159,10 @@ Older releases are EOL and available on [GitHub][tekton-chains-releases].
 - **Patch Releases**: [v0.22.0][v0-22-0], [v0.22.3][v0-22-3]
 
 ### v0.20 (LTS)
-- **Latest Release**: [v0.20.0][v0-20-0] (2023-11-06) ([docs][v0-20-0-docs], [examples][v0-20-0-examples])
+- **Latest Release**: [v0.20.1][v0-20-1] (2024-03-20) ([docs][v0-20-1-docs], [examples][v0-20-1-examples])
 - **Initial Release**: [v0.20.0][v0-20-0] (2023-11-06)
 - **End of Life**: 2024-11-06
-- **Patch Releases**: [v0.20.0][v0-20-0]
+- **Patch Releases**: [v0.20.0][v0-20-0], [v0.20.1][v0-20-1]
 
 [release-policy]: https://github.com/tektoncd/community/blob/main/releases.md
 [sigstore]: https://sigstore.dev
@@ -168,9 +174,31 @@ Older releases are EOL and available on [GitHub][tekton-chains-releases].
 [release-notes-standards]:
   https://github.com/tektoncd/community/blob/main/standards.md#release-notes
 
+[v0-30-0]: https://github.com/tektoncd/chains/releases/tag/v0.30.0
+[v0-29-10]: https://github.com/tektoncd/chains/releases/tag/v0.29.10
+[v0-29-9]: https://github.com/tektoncd/chains/releases/tag/v0.29.9
+[v0-29-7]: https://github.com/tektoncd/chains/releases/tag/v0.29.7
+[v0-29-6]: https://github.com/tektoncd/chains/releases/tag/v0.29.6
+[v0-29-5]: https://github.com/tektoncd/chains/releases/tag/v0.29.5
+[v0-29-4]: https://github.com/tektoncd/chains/releases/tag/v0.29.4
+[v0-29-3]: https://github.com/tektoncd/chains/releases/tag/v0.29.3
+[v0-29-2]: https://github.com/tektoncd/chains/releases/tag/v0.29.2
+[v0-29-1]: https://github.com/tektoncd/chains/releases/tag/v0.29.1
 [v0-29-0]: https://github.com/tektoncd/chains/releases/tag/v0.29.0
+[v0-28-11]: https://github.com/tektoncd/chains/releases/tag/v0.28.11
+[v0-28-10]: https://github.com/tektoncd/chains/releases/tag/v0.28.10
+[v0-28-9]: https://github.com/tektoncd/chains/releases/tag/v0.28.9
+[v0-28-8]: https://github.com/tektoncd/chains/releases/tag/v0.28.8
+[v0-28-7]: https://github.com/tektoncd/chains/releases/tag/v0.28.7
+[v0-28-6]: https://github.com/tektoncd/chains/releases/tag/v0.28.6
+[v0-28-5]: https://github.com/tektoncd/chains/releases/tag/v0.28.5
+[v0-28-4]: https://github.com/tektoncd/chains/releases/tag/v0.28.4
+[v0-28-3]: https://github.com/tektoncd/chains/releases/tag/v0.28.3
+[v0-28-2]: https://github.com/tektoncd/chains/releases/tag/v0.28.2
 [v0-28-1]: https://github.com/tektoncd/chains/releases/tag/v0.28.1
 [v0-28-0]: https://github.com/tektoncd/chains/releases/tag/v0.28.0
+[v0-27-9]: https://github.com/tektoncd/chains/releases/tag/v0.27.9
+[v0-27-8]: https://github.com/tektoncd/chains/releases/tag/v0.27.8
 [v0-27-6]: https://github.com/tektoncd/chains/releases/tag/v0.27.6
 [v0-27-5]: https://github.com/tektoncd/chains/releases/tag/v0.27.5
 [v0-27-4]: https://github.com/tektoncd/chains/releases/tag/v0.27.4
@@ -178,6 +206,10 @@ Older releases are EOL and available on [GitHub][tekton-chains-releases].
 [v0-27-2]: https://github.com/tektoncd/chains/releases/tag/v0.27.2
 [v0-27-1]: https://github.com/tektoncd/chains/releases/tag/v0.27.1
 [v0-27-0]: https://github.com/tektoncd/chains/releases/tag/v0.27.0
+[v0-26-12]: https://github.com/tektoncd/chains/releases/tag/v0.26.12
+[v0-26-11]: https://github.com/tektoncd/chains/releases/tag/v0.26.11
+[v0-26-10]: https://github.com/tektoncd/chains/releases/tag/v0.26.10
+[v0-26-9]: https://github.com/tektoncd/chains/releases/tag/v0.26.9
 [v0-26-8]: https://github.com/tektoncd/chains/releases/tag/v0.26.8
 [v0-26-7]: https://github.com/tektoncd/chains/releases/tag/v0.26.7
 [v0-26-6]: https://github.com/tektoncd/chains/releases/tag/v0.26.6
@@ -195,24 +227,27 @@ Older releases are EOL and available on [GitHub][tekton-chains-releases].
 [v0-23-0]: https://github.com/tektoncd/chains/releases/tag/v0.23.0
 [v0-22-3]: https://github.com/tektoncd/chains/releases/tag/v0.22.3
 [v0-22-0]: https://github.com/tektoncd/chains/releases/tag/v0.22.0
+[v0-20-1]: https://github.com/tektoncd/chains/releases/tag/v0.20.1
 [v0-20-0]: https://github.com/tektoncd/chains/releases/tag/v0.20.0
 
-[v0-29-0-docs]: https://github.com/tektoncd/chains/tree/v0.29.0/docs
-[v0-28-1-docs]: https://github.com/tektoncd/chains/tree/v0.28.1/docs
-[v0-27-6-docs]: https://github.com/tektoncd/chains/tree/v0.27.6/docs
-[v0-26-8-docs]: https://github.com/tektoncd/chains/tree/v0.26.8/docs
+[v0-30-0-docs]: https://github.com/tektoncd/chains/tree/v0.30.0/docs
+[v0-29-10-docs]: https://github.com/tektoncd/chains/tree/v0.29.10/docs
+[v0-28-11-docs]: https://github.com/tektoncd/chains/tree/v0.28.11/docs
+[v0-27-9-docs]: https://github.com/tektoncd/chains/tree/v0.27.9/docs
+[v0-26-12-docs]: https://github.com/tektoncd/chains/tree/v0.26.12/docs
 [v0-25-2-docs]: https://github.com/tektoncd/chains/tree/v0.25.2/docs
 [v0-24-0-docs]: https://github.com/tektoncd/chains/tree/v0.24.0/docs
 [v0-23-1-docs]: https://github.com/tektoncd/chains/tree/v0.23.1/docs
 [v0-22-3-docs]: https://github.com/tektoncd/chains/tree/v0.22.3/docs
-[v0-20-0-docs]: https://github.com/tektoncd/chains/tree/v0.20.0/docs
+[v0-20-1-docs]: https://github.com/tektoncd/chains/tree/v0.20.1/docs
 
-[v0-29-0-examples]: https://github.com/tektoncd/chains/tree/v0.29.0/examples
-[v0-28-1-examples]: https://github.com/tektoncd/chains/tree/v0.28.1/examples
-[v0-27-6-examples]: https://github.com/tektoncd/chains/tree/v0.27.6/examples
-[v0-26-8-examples]: https://github.com/tektoncd/chains/tree/v0.26.8/examples
+[v0-30-0-examples]: https://github.com/tektoncd/chains/tree/v0.30.0/examples
+[v0-29-10-examples]: https://github.com/tektoncd/chains/tree/v0.29.10/examples
+[v0-28-11-examples]: https://github.com/tektoncd/chains/tree/v0.28.11/examples
+[v0-27-9-examples]: https://github.com/tektoncd/chains/tree/v0.27.9/examples
+[v0-26-12-examples]: https://github.com/tektoncd/chains/tree/v0.26.12/examples
 [v0-25-2-examples]: https://github.com/tektoncd/chains/tree/v0.25.2/examples
 [v0-24-0-examples]: https://github.com/tektoncd/chains/tree/v0.24.0/examples
 [v0-23-1-examples]: https://github.com/tektoncd/chains/tree/v0.23.1/examples
 [v0-22-3-examples]: https://github.com/tektoncd/chains/tree/v0.22.3/examples
-[v0-20-0-examples]: https://github.com/tektoncd/chains/tree/v0.20.0/examples
+[v0-20-1-examples]: https://github.com/tektoncd/chains/tree/v0.20.1/examples

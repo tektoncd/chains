@@ -25,8 +25,10 @@ permissions: {}
 env:
   PAC_CONTROLLER_URL: "https://pac.infra.tekton.dev"
   PAC_REPOSITORY_NAME: "tektoncd-chains"
-  # Ignore release branches older than this (major.minor)
-  MIN_RELEASE_VERSION: "0.20"
+  # Oldest still-supported LTS (major.minor). Branches older than this are EOL
+  # and must not be selected for automated patch releases. Keep in sync with
+  # the supported releases listed in releases.md.
+  MIN_RELEASE_VERSION: "0.27"
 
 jobs:
   scan-release-branches:
