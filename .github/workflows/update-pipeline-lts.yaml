@@ -43,10 +43,19 @@ jobs:
       - name: Create Pull Request
         if: steps.check-changes.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Use CHATOPS_TOKEN (tekton-bot) so PRs are CLA-signed and CI auto-runs.
+          # GITHUB_TOKEN creates PRs as github-actions[bot], which fails EasyCLA
+          # and leaves workflows in action_required.
+          GH_TOKEN: ${{ secrets.CHATOPS_TOKEN }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          EVENT_NAME: ${{ github.event_name }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Match tektoncd/plumbing cherry-pick bot identity
+          git config user.name "Tekton Bot"
+          git config user.email "tekton-bot@users.noreply.github.com"
 
           BRANCH="update-pipeline-lts-$(date +%Y%m%d)"
           git checkout -b "${BRANCH}"
@@ -58,7 +67,7 @@ jobs:
 
           $(cat .github/pipeline-lts.json)"
 
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
           git push origin "${BRANCH}:${BRANCH}"
 
           gh pr create \
@@ -75,7 +84,9 @@ jobs:
           Source: [tektoncd/pipeline releases.md](https://github.com/tektoncd/pipeline/blob/main/releases.md)
 
           ---
-          🤖 This PR was automatically created by the \`Update Pipeline LTS versions\` workflow." \
+          🤖 This PR was automatically created by the \`${WORKFLOW_NAME}\` workflow.
+          **Triggered by**: ${EVENT_NAME}
+          **Run**: ${SERVER_URL}/${REPOSITORY}/actions/runs/${RUN_ID}" \
             --base main \
             --head "${BRANCH}"
 
