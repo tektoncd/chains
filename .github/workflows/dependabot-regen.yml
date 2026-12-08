@@ -54,9 +54,11 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          # Match tektoncd/plumbing cherry-pick bot identity
-          git config user.name "Tekton Bot"
-          git config user.email "tekton-bot@users.noreply.github.com"
+          # Commit as tekton-robot (CHATOPS_TOKEN owner) so EasyCLA passes.
+          # tekton-bot@users.noreply.github.com maps to a different GitHub user
+          # without CLA authorization.
+          git config user.name "tekton-robot"
+          git config user.email "48335577+tekton-robot@users.noreply.github.com"
 
           # Create a new branch
           BRANCH="dependabot-regen-$(date +%Y%m%d-%H%M%S)"
