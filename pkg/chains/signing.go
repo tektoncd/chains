@@ -212,9 +212,16 @@ func (o *ObjectSigner) Sign(ctx context.Context, tektonObj objects.TektonObject)
 			if tlogClient != nil {
 				entry, err := tlogClient.UploadTlog(ctx, signer, signature, rawPayload, signer.Cert(), string(payloadFormat))
 				if err != nil {
-					logger.Warnf("error uploading entry to tlog: %v", err)
-					o.recordError(ctx, signableType, metrics.TlogError)
-					merr = multierror.Append(merr, err)
+					if IsTransparencySkipped(err) {
+						// Constrained path: ML-DSA cannot use Rekor v1. Do not
+						// fail signing; record the skip so we do not retry.
+						logger.Warn(err.Error())
+						extraAnnotations[annotations.ChainsTransparencyAnnotation] = TransparencySkippedMLDSA
+					} else {
+						logger.Warnf("error uploading entry to tlog: %v", err)
+						o.recordError(ctx, signableType, metrics.TlogError)
+						merr = multierror.Append(merr, err)
+					}
 				} else {
 					logger.Infof("Uploaded entry to %s with index %d", cfg.Transparency.URL, *entry.LogIndex)
 					extraAnnotations[annotations.ChainsTransparencyAnnotation] = fmt.Sprintf("%s/api/v1/log/entries?logIndex=%d", cfg.Transparency.URL, *entry.LogIndex)

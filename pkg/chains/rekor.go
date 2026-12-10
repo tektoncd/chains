@@ -15,6 +15,7 @@ package chains
 
 import (
 	"context"
+	"crypto/mldsa"
 	"crypto/sha256"
 
 	"github.com/pkg/errors"
@@ -32,7 +33,22 @@ import (
 
 const (
 	RekorAnnotation = "chains.tekton.dev/transparency-upload"
+
+	// TransparencySkippedMLDSA is stored on chains.tekton.dev/transparency when
+	// upload is intentionally skipped because public Rekor v1 does not accept
+	// ML-DSA entries. Setting the annotation also prevents upload retries.
+	TransparencySkippedMLDSA = "skipped-mldsa-rekor-v1-unsupported"
 )
+
+// errTransparencySkippedMLDSA is returned by UploadTlog when the signer uses
+// ML-DSA. Callers must treat this as a non-fatal constrained-path skip, not a
+// signing failure. Seam for a future PQC-capable Rekor endpoint.
+var errTransparencySkippedMLDSA = errors.New("skipping Rekor upload: ML-DSA signatures are not accepted by Rekor v1 (constrained path until PQC Rekor)")
+
+// IsTransparencySkipped reports whether err is an intentional transparency skip.
+func IsTransparencySkipped(err error) bool {
+	return errors.Is(err, errTransparencySkippedMLDSA)
+}
 
 type rekor struct {
 	c *client.Rekor
@@ -43,6 +59,9 @@ type rekorClient interface {
 }
 
 func (r *rekor) UploadTlog(ctx context.Context, signer signing.Signer, signature, rawPayload []byte, cert, payloadFormat string) (*models.LogEntryAnon, error) {
+	if signerUsesMLDSA(signer) {
+		return nil, errTransparencySkippedMLDSA
+	}
 	pkoc, err := publicKeyOrCert(signer, cert)
 	if err != nil {
 		return nil, errors.Wrap(err, "public key or cert")
@@ -56,6 +75,17 @@ func (r *rekor) UploadTlog(ctx context.Context, signer signing.Signer, signature
 		return nil, errors.Wrap(err, "error checksuming payload")
 	}
 	return cosign.TLogUpload(ctx, r.c, signature, h, pkoc)
+}
+
+// signerUsesMLDSA reports whether the signer's public key is ML-DSA.
+// Used to gate Rekor v1 upload (classical-only) without failing the TaskRun.
+func signerUsesMLDSA(signer signing.Signer) bool {
+	pub, err := signer.PublicKey()
+	if err != nil {
+		return false
+	}
+	_, ok := pub.(*mldsa.PublicKey)
+	return ok
 }
 
 // return the cert if we have it, otherwise return public key
