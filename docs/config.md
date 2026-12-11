@@ -60,8 +60,8 @@ Supported keys include:
 
 The Pod binding check is a defense-in-depth measure against a TaskRun status that was written by something other than the Tekton Pipelines controller, for example when write access to `taskruns/status` is granted more widely than intended. It costs one `GET` on the Pod per TaskRun.
 
-- With `warn`, a TaskRun whose Pod is missing or not controlled by it is still signed, and Chains logs the problem and sets the `chains.tekton.dev/execution-verified: "false"` annotation on it. Policy engines can use the annotation to decide whether to trust the provenance.
-- With `block`, a missing Pod is handled like `warn`, because Pods are often cleaned up before Chains processes the TaskRun. A Pod that exists but is not controlled by the TaskRun is not signed: the TaskRun is annotated with `chains.tekton.dev/signed: "failed"` and `chains.tekton.dev/execution-verified: "false"`.
+- With `warn`, a TaskRun whose Pod is missing or not controlled by it is still signed, and Chains logs the problem and sets the `chains.tekton.dev/pod-binding-verified: "false"` annotation on it. The annotation is set before signing, so with the `https://tekton.dev/chains/v2/slsa-tekton` build type it is recorded in the provenance along with the other TaskRun annotations (`buildDefinition.internalParameters.annotations`), where consumers of the attestation can check it.
+- With `block`, a missing Pod is handled like `warn`, because Pods are often cleaned up before Chains processes the TaskRun. A Pod that exists but is not controlled by the TaskRun is not signed: the TaskRun is annotated with `chains.tekton.dev/signed: "failed"` and `chains.tekton.dev/pod-binding-verified: "false"`.
 - With `off`, the check is skipped.
 
 PipelineRuns are not checked, since they don't run in a Pod of their own.

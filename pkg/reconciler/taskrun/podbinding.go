@@ -26,10 +26,11 @@ import (
 	"knative.dev/pkg/logging"
 )
 
-// ExecutionVerifiedAnnotation is set to "false" on a TaskRun when Chains could not
-// confirm that the Pod named in its status ran it. Policy engines and admission
-// controllers can use it to decide whether to trust the provenance.
-const ExecutionVerifiedAnnotation = annotations.ChainsAnnotationPrefix + "execution-verified"
+// PodBindingVerifiedAnnotation is set to "false" on a TaskRun when Chains could not
+// confirm that the Pod named in its status is controlled by the TaskRun. It is set
+// before signing, so it is also recorded in the provenance with the other TaskRun
+// annotations.
+const PodBindingVerifiedAnnotation = annotations.ChainsAnnotationPrefix + "pod-binding-verified"
 
 type podBinding int
 
@@ -45,7 +46,7 @@ const (
 
 // verifyPodBinding runs the security.verify-pod-binding check and reports whether
 // signing should go ahead. Runs that fail the check are annotated with
-// ExecutionVerifiedAnnotation=false. In block mode a Pod that is not controlled by
+// PodBindingVerifiedAnnotation=false. In block mode a Pod that is not controlled by
 // the TaskRun marks the run as failed instead of signing it.
 func (r *Reconciler) verifyPodBinding(ctx context.Context, tr *v1.TaskRun, obj objects.TektonObject) (bool, error) {
 	mode := config.FromContext(ctx).Security.VerifyPodBinding
@@ -58,7 +59,7 @@ func (r *Reconciler) verifyPodBinding(ctx context.Context, tr *v1.TaskRun, obj o
 	if err != nil {
 		return false, err
 	}
-	notVerified := map[string]string{ExecutionVerifiedAnnotation: "false"}
+	notVerified := map[string]string{PodBindingVerifiedAnnotation: "false"}
 	switch binding {
 	case podBound:
 		return true, nil
@@ -74,6 +75,14 @@ func (r *Reconciler) verifyPodBinding(ctx context.Context, tr *v1.TaskRun, obj o
 	if err := annotations.AddAnnotations(ctx, obj, r.Pipelineclientset, notVerified); err != nil {
 		return false, err
 	}
+	// AddAnnotations only patches the stored TaskRun. Set the annotation on the
+	// in-memory copy too, so the provenance generated from it carries it.
+	ann := make(map[string]string, len(tr.Annotations)+1)
+	for k, v := range tr.Annotations {
+		ann[k] = v
+	}
+	ann[PodBindingVerifiedAnnotation] = "false"
+	tr.Annotations = ann
 	return true, nil
 }
 
