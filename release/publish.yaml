@@ -109,7 +109,7 @@ spec:
 
 
   - name: run-ko
-    image: ghcr.io/tektoncd/plumbing/ko@sha256:dc6a719fdf9c4749b1e01d539b258ebb5eed61492ca036558426a07b3df80980
+    image: ghcr.io/tektoncd/plumbing/ko@sha256:75a2b1be9ee6c263e4e615e9de8a98ac0bbe4fd1d95beec1e758689cd6a7790e
     env:
     - name: KO_DOCKER_REPO
       value: $(params.imageRegistry)/$(params.imageRegistryPath)
@@ -173,7 +173,7 @@ spec:
       sed -i -e 's/\(pipeline.tekton.dev\/release\): "devel"/\1: "$(params.versionTag)"/g' -e 's/\(app.kubernetes.io\/version\): "devel"/\1: "$(params.versionTag)"/g' -e 's/\(version\): "devel"/\1: "$(params.versionTag)"/g' ${OUTPUT_RELEASE_DIR}/release.yaml
       sed -i -e 's/\(pipeline.tekton.dev\/release\): "devel"/\1: "$(params.versionTag)"/g' -e 's/\(app.kubernetes.io\/version\): "devel"/\1: "$(params.versionTag)"/g' -e 's/\(version\): "devel"/\1: "$(params.versionTag)"/g' ${OUTPUT_RELEASE_DIR}/release.notags.yaml
   - name: koparse
-    image: ghcr.io/tektoncd/plumbing/koparse@sha256:dc1356e222447cad36db41b4ab2271a9944eb47e73b35752eac9efd682c000f6
+    image: ghcr.io/tektoncd/plumbing/koparse@sha256:b59b3c9998545696540834612f25233ef19cf951c6f442ff4574b20ea98066f9
     script: |
       set -ex
 
