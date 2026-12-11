@@ -43,8 +43,9 @@ jobs:
       - name: Create Pull Request
         if: steps.check-changes.outputs.changed == 'true'
         env:
-          # CHATOPS_TOKEN opens the PR as tekton-robot. Commit author must also
-          # be tekton-robot (not tekton-bot) so EasyCLA passes.
+          # CHATOPS_TOKEN opens the PR as @tekton-robot. EasyCLA checks the
+          # commit author, so use a CLA-signed maintainer identity (noreply
+          # tekton-robot/tekton-bot emails are not authorized).
           GH_TOKEN: ${{ secrets.CHATOPS_TOKEN }}
           WORKFLOW_NAME: ${{ github.workflow }}
           EVENT_NAME: ${{ github.event_name }}
@@ -52,8 +53,8 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          git config user.name "tekton-robot"
-          git config user.email "48335577+tekton-robot@users.noreply.github.com"
+          git config user.name "Jawed khelil"
+          git config user.email "jkhelil@redhat.com"
 
           BRANCH="update-pipeline-lts-$(date +%Y%m%d)"
           git checkout -b "${BRANCH}"
