@@ -50,7 +50,7 @@ jobs:
     - uses: ko-build/setup-ko@61b4d1d396f5b2e7d6bb6fefdce3dc38d1a13445 # v0.10
 
     - name: Install mirror, kind, knative + sigstore
-      uses: sigstore/scaffolding/actions/setup@9cbe5a1e1b01b29a875ddb7cdc77027d20a0a2d9  # v0.7.39
+      uses: sigstore/scaffolding/actions/setup@56c04bba6ea9340461c9e9106a6b9b7ce5cda324  # v0.7.42
       with:
         k8s-version: ${{ inputs.k8s-version }}
         version: ${{ env.SIGSTORE_SCAFFOLDING_RELEASE_VERSION }}
@@ -126,7 +126,7 @@ jobs:
 
     - name: Collect diagnostics
       if: ${{ failure() }}
-      uses: chainguard-dev/actions/kind-diag@e94104128fff55b3c5e1831a8bbbf198603156f9  # v1.7.1
+      uses: chainguard-dev/actions/kind-diag@f133c9e8aae4b7e9031c254d34cacb2fa8f83c31  # v1.7.3
       with:
         cluster-resources: nodes
         namespace-resources: pods,taskruns,jobs
