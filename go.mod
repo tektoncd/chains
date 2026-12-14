@@ -42,7 +42,7 @@ require (
 	go.uber.org/zap v1.28.0
 	gocloud.dev v0.50.0
 	gocloud.dev/docstore/mongodocstore v0.50.0
-	gocloud.dev/pubsub/kafkapubsub v0.49.0
+	gocloud.dev/pubsub/kafkapubsub v0.50.0
 	golang.org/x/crypto v0.61.0
 	golang.org/x/exp v0.0.0-20261014143641-f0251eb4aa3e
 	google.golang.org/grpc v1.85.1
