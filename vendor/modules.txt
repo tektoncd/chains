@@ -2608,7 +2608,7 @@ gocloud.dev/pubsub
 gocloud.dev/pubsub/batcher
 gocloud.dev/pubsub/driver
 gocloud.dev/pubsub/mempubsub
-# gocloud.dev/docstore/mongodocstore v0.49.0
+# gocloud.dev/docstore/mongodocstore v0.50.0
 ## explicit; go 1.26.0
 gocloud.dev/docstore/mongodocstore
 # gocloud.dev/pubsub/kafkapubsub v0.49.0
