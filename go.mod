@@ -40,7 +40,7 @@ require (
 	go.opentelemetry.io/otel/metric v1.47.0
 	go.opentelemetry.io/otel/sdk/metric v1.47.0
 	go.uber.org/zap v1.28.0
-	gocloud.dev v0.49.0
+	gocloud.dev v0.50.0
 	gocloud.dev/docstore/mongodocstore v0.49.0
 	gocloud.dev/pubsub/kafkapubsub v0.49.0
 	golang.org/x/crypto v0.61.0
