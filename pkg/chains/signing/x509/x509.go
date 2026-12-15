@@ -17,6 +17,7 @@ import (
 	"context"
 	"crypto"
 	"crypto/ecdsa"
+	"crypto/mldsa"
 	cx509 "crypto/x509"
 	"encoding/json"
 	"encoding/pem"
@@ -34,6 +35,7 @@ import (
 	"github.com/sigstore/cosign/v2/pkg/providers"
 	"knative.dev/pkg/logging"
 
+	"github.com/sigstore/sigstore/pkg/cryptoutils"
 	"github.com/sigstore/sigstore/pkg/signature"
 	"github.com/sigstore/sigstore/pkg/tuf"
 	"github.com/tektoncd/chains/pkg/chains/signing"
@@ -190,11 +192,25 @@ func x509Signer(ctx context.Context, privateKey []byte) (*Signer, error) {
 	if err != nil {
 		return nil, err
 	}
-	ecdsaKey, ok := pk.(*ecdsa.PrivateKey)
-	if !ok {
-		return nil, fmt.Errorf("unsupported private key type %T, only ECDSA keys are supported", pk)
+
+	// Supported: ECDSA (existing) and ML-DSA-87 (CNSA 2.0). Other ML-DSA
+	// parameter sets and classical types such as Ed25519 are rejected.
+	var signer signature.SignerVerifier
+	switch k := pk.(type) {
+	case *ecdsa.PrivateKey:
+		signer, err = signature.LoadECDSASignerVerifier(k, crypto.SHA256)
+	case *mldsa.PrivateKey:
+		params, verr := cryptoutils.ValidateMLDSAPublicKey(k.PublicKey())
+		if verr != nil {
+			return nil, fmt.Errorf("invalid ML-DSA private key: %w", verr)
+		}
+		if params != mldsa.MLDSA87() {
+			return nil, fmt.Errorf("unsupported ML-DSA parameter set %s: only ML-DSA-87 (CNSA 2.0) is supported", params)
+		}
+		signer, err = signature.LoadMLDSASignerVerifier(k)
+	default:
+		return nil, fmt.Errorf("unsupported private key type %T: supported: ECDSA (PKCS#8), ML-DSA-87 (PKCS#8); see docs/signing.md#cryptographic-policy", pk)
 	}
-	signer, err := signature.LoadECDSASignerVerifier(ecdsaKey, crypto.SHA256)
 	if err != nil {
 		return nil, err
 	}

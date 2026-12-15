@@ -17,6 +17,9 @@ import (
 	"bytes"
 	"context"
 	"crypto"
+	"crypto/sha256"
+	"crypto/x509"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -34,17 +37,15 @@ func Wrap(s Signer) (Signer, error) {
 		return nil, err
 	}
 
-	// Generate public key fingerprint
-	sshpk, err := ssh.NewPublicKey(pub)
+	keyID, err := publicKeyID(pub)
 	if err != nil {
 		return nil, err
 	}
-	fingerprint := ssh.FingerprintSHA256(sshpk)
 
 	adapter := sslAdapter{
 		wrapped: s,
-		keyID:   fingerprint,
-		pk:      sshpk,
+		keyID:   keyID,
+		pk:      pub,
 	}
 
 	envelope, err := dsse.NewEnvelopeSigner(&adapter)
@@ -58,6 +59,22 @@ func Wrap(s Signer) (Signer, error) {
 		cert:    s.Cert(),
 		chain:   s.Chain(),
 	}, nil
+}
+
+// publicKeyID returns a stable DSSE key ID for pub.
+// Prefer the historical SSH SHA256 fingerprint when the key type is
+// SSH-representable (ECDSA, Ed25519, RSA, and now ML-DSA). Fall back to
+// SHA256 over the PKIX/SPKI DER encoding for other key types.
+func publicKeyID(pub crypto.PublicKey) (string, error) {
+	if sshpk, err := ssh.NewPublicKey(pub); err == nil {
+		return ssh.FingerprintSHA256(sshpk), nil
+	}
+	der, err := x509.MarshalPKIXPublicKey(pub)
+	if err != nil {
+		return "", fmt.Errorf("computing key ID for %T: %w", pub, err)
+	}
+	sum := sha256.Sum256(der)
+	return "SHA256:" + base64.RawStdEncoding.EncodeToString(sum[:]), nil
 }
 
 // sslAdapter converts our signing objects into the type expected by the Envelope signer for wrapping.
