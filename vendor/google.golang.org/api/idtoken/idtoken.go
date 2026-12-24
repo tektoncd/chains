@@ -7,6 +7,7 @@ package idtoken
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -67,9 +68,9 @@ const (
 )
 
 // NewClient creates a HTTP Client that automatically adds an ID token to each
-// request via an Authorization header. The token will have the audience
-// provided and be configured with the supplied options. The parameter audience
-// may not be empty.
+// request via an Authorization header and disables following HTTP redirects by
+// default. The token will have the audience provided and be configured with the
+// supplied options. The parameter audience may not be empty.
 func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*http.Client, error) {
 	var ds internal.DialSettings
 	for _, opt := range opts {
@@ -92,9 +93,17 @@ func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*htt
 	if err != nil {
 		return nil, err
 	}
-	// Skip DialSettings validation so added TokenSource will not conflict with user
+	// Skip DialSettings validation so added credentials will not conflict with user
 	// provided credentials.
-	opts = append(opts, option.WithTokenSource(ts), internaloption.SkipDialSettingsValidation())
+	ud := ds.GetUniverseDomain()
+	opts = append(opts,
+		internaloption.EnableNewAuthLibrary(),
+		option.WithCredentials(&google.Credentials{
+			TokenSource:            ts,
+			UniverseDomainProvider: func() (string, error) { return ud, nil },
+		}),
+		internaloption.SkipDialSettingsValidation(),
+	)
 	defaultTrans := http.DefaultTransport
 	if trans, ok := defaultTrans.(*http.Transport); ok {
 		defaultTrans = trans.Clone()
@@ -104,7 +113,10 @@ func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*htt
 	if err != nil {
 		return nil, err
 	}
-	return &http.Client{Transport: t}, nil
+	return &http.Client{
+		Transport:     t,
+		CheckRedirect: internal.DisableRedirects,
+	}, nil
 }
 
 // NewTokenSource creates a TokenSource that returns ID tokens with the audience
@@ -114,6 +126,7 @@ func NewTokenSource(ctx context.Context, audience string, opts ...ClientOption) 
 	if audience == "" {
 		return nil, fmt.Errorf("idtoken: must supply a non-empty audience")
 	}
+	opts = append(opts, internaloption.EnableNewAuthLibrary())
 	var ds internal.DialSettings
 	for _, opt := range opts {
 		opt.Apply(&ds)
@@ -151,6 +164,9 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 		credsType = fileCredsType
 	} else {
 		credsJSON, credsType = ds.GetAuthCredentialsJSON()
+		if len(credsJSON) == 0 && ds.Credentials != nil && len(ds.Credentials.JSON) > 0 {
+			credsJSON = ds.Credentials.JSON
+		}
 	}
 
 	if credsType != credentialstype.Unknown {
@@ -160,17 +176,61 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 		}
 	}
 
+	clientUD := ds.GetUniverseDomain()
 	creds, err := newidtoken.NewCredentials(&newidtoken.Options{
 		Audience:        audience,
 		CustomClaims:    ds.CustomClaims,
 		CredentialsJSON: credsJSON, // Pass the bytes to avoid re-reading the file.
-		Client:          oauth2.NewClient(ctx, nil),
+		Client:          idTokenHTTPClient(ctx, ds, credsJSON),
+		UniverseDomain:  clientUD,
 		Logger:          ds.Logger,
 	})
 	if err != nil {
 		return nil, err
 	}
+	credUD, err := creds.UniverseDomain(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if credUD != "" && credUD != clientUD {
+		return nil, fmt.Errorf("idtoken: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
+	}
 	return oauth2adapt.TokenSourceFromTokenProvider(creds), nil
+}
+
+// idTokenHTTPClient returns the HTTP client to pass to newidtoken.Options.
+// An explicit option.WithHTTPClient is always honored. Otherwise, an
+// oauth2.HTTPClient from ctx is only forwarded for GDU service accounts, which
+// exchange ID tokens directly via 2LO without requiring an authenticated
+// client. Non-GDU service accounts, impersonated service accounts, external
+// accounts, and ADC credentials may call IAM :generateIdToken and require
+// newidtoken to build an authenticated HTTP client when Options.Client is nil.
+func idTokenHTTPClient(ctx context.Context, ds *internal.DialSettings, credsJSON []byte) *http.Client {
+	if ds.HTTPClient != nil {
+		return ds.HTTPClient
+	}
+	if !isGDUServiceAccount(credsJSON, ds.GetDefaultUniverseDomain()) {
+		return nil
+	}
+	if ctxClient, ok := ctx.Value(oauth2.HTTPClient).(*http.Client); ok && ctxClient != nil {
+		return ctxClient
+	}
+	return nil
+}
+
+func isGDUServiceAccount(credsJSON []byte, defaultUD string) bool {
+	if len(credsJSON) == 0 {
+		return false
+	}
+	var f struct {
+		Type           string `json:"type"`
+		UniverseDomain string `json:"universe_domain"`
+	}
+	if err := json.Unmarshal(credsJSON, &f); err != nil {
+		return false
+	}
+	return credentialstype.CredType(f.Type) == ServiceAccount &&
+		(f.UniverseDomain == "" || f.UniverseDomain == defaultUD)
 }
 
 func newTokenSource(ctx context.Context, audience string, ds *internal.DialSettings) (oauth2.TokenSource, error) {
@@ -202,13 +262,17 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 		}
 		customClaims := ds.CustomClaims
 		if customClaims == nil {
-			customClaims = make(map[string]interface{})
+			customClaims = make(map[string]any)
 		}
 		customClaims["target_audience"] = audience
 
 		cfg.PrivateClaims = customClaims
 		cfg.UseIDToken = true
 
+		if ctx == nil {
+			return nil, errors.New("idtoken: nil ctx provided")
+		}
+		ctx = context.WithValue(ctx, oauth2.HTTPClient, internal.ContextClient(ctx))
 		ts := cfg.TokenSource(ctx)
 		tok, err := ts.Token()
 		if err != nil {
@@ -275,7 +339,7 @@ func baseDataForImpersonation(credType credentialstype.CredType, data []byte) ([
 		baseData = s.SourceCredentials
 	} else {
 		// For ExternalAccount, we remove the service_account_impersonation_url
-		var m map[string]interface{}
+		var m map[string]any
 		if err := json.Unmarshal(data, &m); err != nil {
 			return nil, err
 		}
@@ -290,11 +354,11 @@ func baseDataForImpersonation(credType credentialstype.CredType, data []byte) ([
 }
 
 // WithCustomClaims optionally specifies custom private claims for an ID token.
-func WithCustomClaims(customClaims map[string]interface{}) ClientOption {
+func WithCustomClaims(customClaims map[string]any) ClientOption {
 	return withCustomClaims(customClaims)
 }
 
-type withCustomClaims map[string]interface{}
+type withCustomClaims map[string]any
 
 func (w withCustomClaims) Apply(o *internal.DialSettings) {
 	o.CustomClaims = w
