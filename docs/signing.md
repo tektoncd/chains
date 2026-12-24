@@ -92,3 +92,19 @@ Simply delete the secret and then recreate as described above:
 ```shell
 kubectl delete secret signing-secrets -n tekton-chains
 ```
+
+### Why did signing fail?
+
+When Chains fails to create a payload, sign it, upload it to the transparency
+log or store it, it emits a `Warning` event on the TaskRun or PipelineRun with
+the error. The reason is `SigningRetrying` while Chains still has retries left
+and `SigningFailed` once it gives up and sets `chains.tekton.dev/signed: failed`.
+Errors that happen before any artifact is processed, such as no signable
+artifacts being found, the Rekor client failing to initialize or the signer
+failing to wrap, don't emit this event, so check the Chains controller logs for
+those. You can see the events without access to the logs:
+
+```shell
+kubectl describe taskrun <name>
+kubectl get events --field-selector involvedObject.name=<name>,reason=SigningFailed
+```
