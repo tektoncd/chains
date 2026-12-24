@@ -74,6 +74,7 @@ To finish setting up Chains, please complete the following steps:
 
 - [Add authentication to the Chains controller](docs/authentication.md)
 - [Generate a cryptographic key and configure Chains to use it for signing](docs/signing.md)
+- [Cryptographic inventory](docs/crypto-inventory.md) (algorithms and constrained paths)
 - [Set up any additional configuration](docs/config.md)
 
 ### Vendor specific documentation

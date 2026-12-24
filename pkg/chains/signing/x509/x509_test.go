@@ -16,9 +16,11 @@ package x509
 import (
 	"bytes"
 	"crypto/ecdsa"
-	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -27,6 +29,7 @@ import (
 	"testing"
 
 	"github.com/sigstore/cosign/v2/pkg/providers"
+	"github.com/sigstore/sigstore/pkg/signature"
 	"github.com/tektoncd/chains/pkg/config"
 	logtesting "knative.dev/pkg/logging/testing"
 )
@@ -217,16 +220,14 @@ func TestSigner_SignECDSA(t *testing.T) {
 	}
 }
 
-func TestSigner_SignED25519(t *testing.T) {
-	t.Skip("skip test until ed25519 signing is implemented")
+func TestSigner_SignMLDSA87(t *testing.T) {
 	ctx := logtesting.TestContextWithLogger(t)
 	d := t.TempDir()
 	p := filepath.Join(d, "x509.pem")
-	if err := os.WriteFile(p, []byte(ed25519Priv), 0644); err != nil {
+	if err := os.WriteFile(p, mldsaPKCS8PEM(t, mldsa.MLDSA87()), 0644); err != nil {
 		t.Fatal(err)
 	}
 
-	// create a signer
 	signer, err := NewSigner(ctx, d, config.Config{})
 	if err != nil {
 		t.Fatal(err)
@@ -237,7 +238,7 @@ func TestSigner_SignED25519(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	signature, err := signer.SignMessage(bytes.NewReader(rawPayload))
+	sig, err := signer.SignMessage(bytes.NewReader(rawPayload))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -246,12 +247,40 @@ func TestSigner_SignED25519(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pubKey, ok := pub.(ed25519.PublicKey)
+	pubKey, ok := pub.(*mldsa.PublicKey)
 	if !ok {
-		t.Fatal("not an ed25519 pub key")
+		t.Fatalf("public key is %T, want *mldsa.PublicKey", pub)
 	}
-	if !ed25519.Verify(pubKey, rawPayload, []byte(signature)) {
-		t.Error("invalid signature")
+	if pubKey.Parameters() != mldsa.MLDSA87() {
+		t.Fatalf("got parameters %s, want ML-DSA-87", pubKey.Parameters())
+	}
+
+	verifier, err := signature.LoadMLDSAVerifier(pubKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := verifier.VerifySignature(bytes.NewReader(sig), bytes.NewReader(rawPayload)); err != nil {
+		t.Fatalf("ML-DSA-87 signature failed verification: %v", err)
+	}
+}
+
+func TestNewSignerRejectsNonCNSAParameterSets(t *testing.T) {
+	ctx := logtesting.TestContextWithLogger(t)
+	for _, params := range []mldsa.Parameters{mldsa.MLDSA44(), mldsa.MLDSA65()} {
+		t.Run(params.String(), func(t *testing.T) {
+			d := t.TempDir()
+			p := filepath.Join(d, "x509.pem")
+			if err := os.WriteFile(p, mldsaPKCS8PEM(t, params), 0644); err != nil {
+				t.Fatal(err)
+			}
+			_, err := NewSigner(ctx, d, config.Config{})
+			if err == nil {
+				t.Fatal("expected an error for a non-CNSA ML-DSA parameter set, got nil")
+			}
+			if !strings.Contains(err.Error(), "only ML-DSA-87") {
+				t.Fatalf("unexpected error: %v", err)
+			}
+		})
 	}
 }
 
@@ -276,7 +305,8 @@ func TestNewSignerUnsupportedX509KeyType(t *testing.T) {
 	ctx := logtesting.TestContextWithLogger(t)
 	d := t.TempDir()
 	p := filepath.Join(d, "x509.pem")
-	// ed25519 keys are a valid PKCS8 key but not supported by the x509 signer.
+	// Ed25519 is valid PKCS#8 but intentionally rejected by the x509 signer
+	// (not post-quantum, not CNSA 2.0-approved, never shipped on this path).
 	if err := os.WriteFile(p, []byte(ed25519Priv), 0644); err != nil {
 		t.Fatal(err)
 	}
@@ -288,4 +318,17 @@ func TestNewSignerUnsupportedX509KeyType(t *testing.T) {
 	if !strings.Contains(err.Error(), "unsupported private key type") {
 		t.Fatalf("unexpected error: %v", err)
 	}
+}
+
+func mldsaPKCS8PEM(t *testing.T, params mldsa.Parameters) []byte {
+	t.Helper()
+	priv, err := mldsa.GenerateKey(params)
+	if err != nil {
+		t.Fatalf("generate ML-DSA key: %v", err)
+	}
+	der, err := x509.MarshalPKCS8PrivateKey(priv)
+	if err != nil {
+		t.Fatalf("marshal ML-DSA PKCS#8: %v", err)
+	}
+	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})
 }
