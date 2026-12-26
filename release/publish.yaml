@@ -89,7 +89,7 @@ spec:
   steps:
 
   - name: container-registry-auth
-    image: cgr.dev/chainguard/crane:latest-dev@sha256:929e8238e8f2f01873b725c4068a5875333280d51b261a11a8989616ac43de75
+    image: cgr.dev/chainguard/crane:latest-dev@sha256:1d7ba43585dd06499c54b514c21a58eef3a4181668a3e99a508cc42c5a20165b
     script: |
       #!/bin/sh
       set -ex
@@ -109,7 +109,7 @@ spec:
 
 
   - name: run-ko
-    image: ghcr.io/tektoncd/plumbing/ko@sha256:edcf70531cdd154cb888ef8045311ac7fe0b8be185518dd6c560ee47ea923880
+    image: ghcr.io/tektoncd/plumbing/ko@sha256:50f50cd91005a5489d4a0d9c4f40a72a524fad2736a5b5d41e8429dbadc561ca
     env:
     - name: KO_DOCKER_REPO
       value: $(params.imageRegistry)/$(params.imageRegistryPath)
@@ -173,7 +173,7 @@ spec:
       sed -i -e 's/\(pipeline.tekton.dev\/release\): "devel"/\1: "$(params.versionTag)"/g' -e 's/\(app.kubernetes.io\/version\): "devel"/\1: "$(params.versionTag)"/g' -e 's/\(version\): "devel"/\1: "$(params.versionTag)"/g' ${OUTPUT_RELEASE_DIR}/release.yaml
       sed -i -e 's/\(pipeline.tekton.dev\/release\): "devel"/\1: "$(params.versionTag)"/g' -e 's/\(app.kubernetes.io\/version\): "devel"/\1: "$(params.versionTag)"/g' -e 's/\(version\): "devel"/\1: "$(params.versionTag)"/g' ${OUTPUT_RELEASE_DIR}/release.notags.yaml
   - name: koparse
-    image: ghcr.io/tektoncd/plumbing/koparse@sha256:3c526975886b1dd0e38706a7350f3062a610003982b2cacb7fdea3d2696e9b39
+    image: ghcr.io/tektoncd/plumbing/koparse@sha256:76587b4a17d63aebef192c196991250982d498518173b773b28eec6f2cafd9fc
     script: |
       set -ex
 
@@ -207,7 +207,7 @@ spec:
         ${PRESERVE_IMPORT_PATH} > /workspace/built_images
 
   - name: tag-images
-    image: cgr.dev/chainguard/crane:latest-dev@sha256:929e8238e8f2f01873b725c4068a5875333280d51b261a11a8989616ac43de75
+    image: cgr.dev/chainguard/crane:latest-dev@sha256:1d7ba43585dd06499c54b514c21a58eef3a4181668a3e99a508cc42c5a20165b
     script: |
       #!/bin/sh
       set -ex
